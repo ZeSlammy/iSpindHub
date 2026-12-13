@@ -1,0 +1,68 @@
+name: Build & Release
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']   # e.g. 0.1.0
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            .pio/libdeps
+          key: pio-${{ hashFiles('platformio.ini') }}
+
+      - run: pip install platformio
+
+      - name: Set version
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            echo "ISPINDHUB_VERSION=$GITHUB_REF_NAME" >> "$GITHUB_ENV"
+            echo "ISPINDHUB_REV=Release" >> "$GITHUB_ENV"
+          else
+            echo "ISPINDHUB_VERSION=0.0.0" >> "$GITHUB_ENV"
+            echo "ISPINDHUB_REV=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build firmware for every environment
+        run: pio run
+
+      - name: Build filesystem image (shared by all screens)
+        run: pio run -t buildfs -e 1_4_inches_red
+
+      - name: Collect artifacts
+        run: |
+          mkdir out
+          for d in .pio/build/*/; do
+            e=$(basename "$d")
+            [[ -f "$d/firmware.bin" ]] && cp "$d/firmware.bin" "out/${e}_fw.bin"
+          done
+          cp .pio/build/1_4_inches_red/littlefs.bin out/littlefs.bin
+          (cd out && sha256sum * > SHA256SUMS.txt)
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/*
+
+      - name: Publish GitHub release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true
