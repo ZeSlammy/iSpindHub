@@ -145,6 +145,7 @@ void loop()
   FT_timer.update();
   BB_timer.update();
   MQTT_timer.update();
+  mqttLoop();
   FSInfo fs_info;
   LittleFS.info(fs_info);
   Dir dir = LittleFS.openDir("/data");
@@ -181,7 +182,9 @@ void loop()
       //Serial.println("Avant delay");
       //Serial.println(BFa_timer.elapsed());
       //Serial.println(BFa_timer.state());
+      mqttLoop();
       delay(delay_loop);
+      mqttLoop();
       //Serial.println("Après delay");
     }
   }

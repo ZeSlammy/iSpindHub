@@ -15,3 +15,4 @@ void pushFermentrack();
 void pushBierBot();
 void pushMQTT();
 void mqttConfigChanged();
+void mqttLoop();

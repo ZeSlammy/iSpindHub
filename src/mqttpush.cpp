@@ -40,8 +40,8 @@ static bool mqttConnect()
     mqttNet.setTimeout(5000);
     mqttClient.setServer(config.mqtt.host, config.mqtt.port);
     mqttClient.setBufferSize(768);
-    // Stay connected between pushes; broker publishes the LWT ('offline') only if we vanish for 2 intervals
-    mqttClient.setKeepAlive(config.mqtt.freq * 120 + 30);
+    // Stay connected between pushes; the broker publishes the LWT ('offline') only if we vanish
+    mqttClient.setKeepAlive(90); // pinged from mqttLoop() in the main loop
     String clientId = String("ispindhub-") + String(ESP.getChipId(), HEX);
     String status = String(config.mqtt.topic) + "/status";
     bool ok;
@@ -98,6 +98,13 @@ static void announce(const String &name, const String &stateTopic, const char *t
     }
 }
 
+void mqttLoop()
+{
+    // Keep-alive pings; call often from the main loop
+    if (mqttClient.connected())
+        mqttClient.loop();
+}
+
 void pushMQTT()
 {
     if (configChanged)
@@ -122,22 +129,24 @@ void pushMQTT()
             continue;
         }
         File file = dir.openFile("r");
-        String header = file.readStringUntil('\r');
-        file.seek(header.length() + 1, SeekEnd);
-        String last = file.readString();
+        // Last complete line: read the tail of the file, drop trailing CR/LF, keep what follows the last CR/LF
+        size_t tailLen = file.size() < 256 ? file.size() : 256;
+        file.seek(tailLen, SeekEnd);
+        String tail = file.readString();
         file.close();
+        tail.trim();
+        int cut = max(tail.lastIndexOf('\r'), tail.lastIndexOf('\n'));
+        String last = tail.substring(cut + 1);
 
         // 0 date,1 name,2 angle,3 temp,4 battery,5 gravity,6 interval,7 rssi,8 temp unit
         String f[10];
         int n = 0, from = 0;
-        for (unsigned i = 0; i < last.length() && n < 10; i++)
+        for (unsigned i = 0; i <= last.length() && n < 10; i++)
         {
-            if (last[i] == ',' || last[i] == '\r' || last[i] == '\n')
+            if (i == last.length() || last[i] == ',')
             {
                 f[n++] = last.substring(from, i);
                 from = i + 1;
-                if (last[i] != ',')
-                    break;
             }
         }
         if (n < 8 || f[1].length() == 0)
