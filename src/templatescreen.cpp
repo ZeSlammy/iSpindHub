@@ -84,6 +84,9 @@ void handle_global(String global_json)
     else
     {
         JsonObject globalTemp = parsedGlobal.as<JsonObject>();
+        // Rotation first, so the background fill and every size below use the final orientation
+        if (!globalTemp["r"].isNull())
+            tft.setRotation(globalTemp["r"].as<int>());
         for (JsonPair p : globalTemp)
         {
             String key_json = p.key().c_str();
@@ -186,7 +189,7 @@ void make_text_line(JsonObject text_line_json)
     int y_pos;
     if (text_line_json["x"] == "MAX")
     {
-        x_pos = TFT_WIDTH;
+        x_pos = tft.width();
     }
     else
     {
@@ -194,7 +197,7 @@ void make_text_line(JsonObject text_line_json)
     }
     if (text_line_json["y"] == "MAX")
     {
-        y_pos = TFT_HEIGHT;
+        y_pos = tft.height();
     }
     else
     {
@@ -304,7 +307,7 @@ void make_text_line(JsonObject text_line_json)
     if (center_flag)
     {
         // Serial.println("Printing a Centered Line");
-        centerString(line_text, (TFT_WIDTH / 2), y_pos);
+        centerString(line_text, (tft.width() / 2), y_pos);
     }
     else
     {
@@ -325,7 +328,7 @@ void make_line_line(JsonObject line_line_json)
     int x_1;
     if (line_line_json["x_1"] == "MAX")
     {
-        x_1 = TFT_WIDTH;
+        x_1 = tft.width();
     }
     else
     {
@@ -334,7 +337,7 @@ void make_line_line(JsonObject line_line_json)
     int y_1;
     if (line_line_json["y_1"] == "MAX")
     {
-        y_1 = TFT_HEIGHT;
+        y_1 = tft.height();
     }
     else
     {
@@ -350,9 +353,9 @@ void make_rect_line(JsonObject rect_line_json)
     int x_0 = rect_line_json["x_0"];
     int y_0 = rect_line_json["y_0"];
     int x_1, y_1;
-    if (rect_line_json["x_1"] == "MAX") { x_1 = TFT_WIDTH; }
+    if (rect_line_json["x_1"] == "MAX") { x_1 = tft.width(); }
     else { x_1 = rect_line_json["x_1"]; }
-    if (rect_line_json["y_1"] == "MAX") { y_1 = TFT_HEIGHT; }
+    if (rect_line_json["y_1"] == "MAX") { y_1 = tft.height(); }
     else { y_1 = rect_line_json["y_1"]; }
     String rect_color = rect_line_json["c"];
     uint16_t r_col = get_color(rect_color);

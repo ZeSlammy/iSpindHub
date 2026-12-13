@@ -1,0 +1,95 @@
+{
+	"g": {
+		"bc": "TFT_BLACK",
+		"fc": "TFT_WHITE",
+		"tw": false,
+		"r": 0
+	},
+	"line 1": {
+		"t": "text",
+		"f": "",
+		"s": 3,
+		"c": "TFT_WHITE",
+		"x": 0,
+		"y": 10,
+		"ctr": true,
+		"text": "#deviceName"
+	},
+	"line 2": {
+		"t": "line",
+		"c": "TFT_CYAN",
+		"x_0": 1,
+		"y_0": 44,
+		"x_1": "MAX",
+		"y_1": 44
+	},
+	"line 3": {
+		"t": "text",
+		"f": "",
+		"s": 6,
+		"c": "TFT_YELLOW",
+		"x": 0,
+		"y": 62,
+		"ctr": true,
+		"text": "#SG"
+	},
+	"line 4": {
+		"t": "text",
+		"f": "",
+		"s": 4,
+		"c": "TFT_RED",
+		"x": 0,
+		"y": 132,
+		"ctr": true,
+		"text": "T #Temp"
+	},
+	"line 5": {
+		"t": "text",
+		"f": "",
+		"s": 3,
+		"c": "TFT_LIGHTGREY",
+		"x": 0,
+		"y": 180,
+		"ctr": true,
+		"text": "#Angle / #VoltageV"
+	},
+	"line 6": {
+		"t": "line",
+		"c": "TFT_CYAN",
+		"x_0": 1,
+		"y_0": 222,
+		"x_1": "MAX",
+		"y_1": 222
+	},
+	"line 7": {
+		"t": "text",
+		"f": "",
+		"s": 2,
+		"c": "TFT_ORANGE",
+		"x": 0,
+		"y": 234,
+		"ctr": true,
+		"text": "Last seen"
+	},
+	"line 8": {
+		"t": "text",
+		"f": "",
+		"s": 2,
+		"c": "TFT_ORANGE",
+		"x": 0,
+		"y": 256,
+		"ctr": true,
+		"text": "#LastSeen"
+	},
+	"line 9": {
+		"t": "text",
+		"f": "",
+		"s": 2,
+		"c": "TFT_DARKGREY",
+		"x": 0,
+		"y": "MAX",
+		"y_delta": -20,
+		"ctr": true,
+		"text": "#IP"
+	}
+}
