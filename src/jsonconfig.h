@@ -52,6 +52,22 @@ struct KeyTarget
     void save(JsonObject) const;
 };
 
+struct MqttConfig
+{
+    // Stores MQTT broker configuration (empty host = disabled)
+    char host[64];
+    int port;
+    char user[32];
+    char pass[64];
+    char topic[48]; // base topic, e.g. "ispindhub"
+    bool hadiscovery;
+    int freq; // minutes
+    bool update;
+
+    void load(JsonObjectConst);
+    void save(JsonObject) const;
+};
+
 struct Config
 {
     // Stores the complete configuration
@@ -64,6 +80,7 @@ struct Config
     KeyTarget brewersfriend;
     KeyTarget brewfather;
     KeyTarget bierbot;
+    MqttConfig mqtt;
     bool nodrd;
 
     void load(JsonObjectConst);

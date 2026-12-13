@@ -438,6 +438,32 @@ void setSettingsAliases()
         request->send(405, F("text/plain"), F("Method not allowed."));
     });
 
+    server.on("/config/mqtt/", HTTP_GET, [](AsyncWebServerRequest *request) {
+        // Stack buffer on purpose, see /config/
+        char buf[400];
+        snprintf(buf, sizeof(buf),
+            "{\"host\":\"%s\",\"port\":%d,\"user\":\"%s\",\"pass\":\"%s\",\"topic\":\"%s\",\"hadiscovery\":%s,\"freq\":%d}",
+            config.mqtt.host, config.mqtt.port, config.mqtt.user, config.mqtt.pass, config.mqtt.topic,
+            config.mqtt.hadiscovery ? "true" : "false", config.mqtt.freq);
+        request->send(200, F("application/json"), buf);
+    });
+
+    server.on("/settings/mqtt/", HTTP_POST, [](AsyncWebServerRequest *request) {
+        Log.verbose(F("Processing post to /settings/mqtt/." CR));
+        if (handleMqttPost(request))
+        {
+            request->send(200, F("text/plain"), F("Ok"));
+        }
+        else
+        {
+            request->send(500, F("text/plain"), F("Unable to process data"));
+        }
+    });
+
+    server.on("/settings/mqtt/", HTTP_ANY, [](AsyncWebServerRequest *request) {
+        request->send(405, F("text/plain"), F("Method not allowed."));
+    });
+
     server.on("/settings/template/", HTTP_POST, [](AsyncWebServerRequest *request) {
         Log.verbose(F("Processing post to /settings/template/." CR));
         if (handleTemplatePost(request))
@@ -877,6 +903,68 @@ bool handleBierBotPost(AsyncWebServerRequest *request) // Handle BierBot Target 
         Log.error(F("Error: Unable to save BierBot configuration data." CR));
         return false;
     }
+}
+
+bool handleMqttPost(AsyncWebServerRequest *request) // Handle MQTT Post
+{
+    int params = request->params();
+    for (int i = 0; i < params; i++)
+    {
+        AsyncWebParameter *p = request->getParam(i);
+        if (!p->isPost())
+            continue;
+        const char *name = p->name().c_str();
+        const char *value = p->value().c_str();
+        if (strcmp(name, "mqtthost") == 0)
+        {
+            strlcpy(config.mqtt.host, value, sizeof(config.mqtt.host));
+        }
+        else if (strcmp(name, "mqttport") == 0)
+        {
+            int port = atoi(value);
+            if (port > 0 && port < 65536)
+                config.mqtt.port = port;
+        }
+        else if (strcmp(name, "mqttuser") == 0)
+        {
+            strlcpy(config.mqtt.user, value, sizeof(config.mqtt.user));
+        }
+        else if (strcmp(name, "mqttpass") == 0)
+        {
+            strlcpy(config.mqtt.pass, value, sizeof(config.mqtt.pass));
+        }
+        else if (strcmp(name, "mqtttopic") == 0)
+        {
+            // No wildcards, no leading/trailing slash
+            String t = value;
+            if (t.length() > 0 && t.indexOf('#') < 0 && t.indexOf('+') < 0 && !t.startsWith("/") && !t.endsWith("/"))
+                strlcpy(config.mqtt.topic, value, sizeof(config.mqtt.topic));
+            else
+                Log.warning(F("Settings update error, [%s]:(%s) not applied." CR), name, value);
+        }
+        else if (strcmp(name, "mqtthadiscovery") == 0)
+        {
+            config.mqtt.hadiscovery = (strcmp(value, "true") == 0);
+        }
+        else if (strcmp(name, "mqttfreq") == 0)
+        {
+            int f = atoi(value);
+            if (f >= 1 && f <= 120)
+            {
+                config.mqtt.freq = f;
+                config.mqtt.update = true;
+            }
+            else
+                Log.warning(F("Settings update error, [%s]:(%s) not applied." CR), name, value);
+        }
+    }
+    mqttConfigChanged();
+    if (saveConfig())
+    {
+        return true;
+    }
+    Log.error(F("Error: Unable to save MQTT configuration data." CR));
+    return false;
 }
 
 bool handleTemplatePost(AsyncWebServerRequest *request)

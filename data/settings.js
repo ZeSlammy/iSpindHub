@@ -112,6 +112,15 @@ function populateForm() { // Get current parameters
                 $('#fermentrackfreq').val(config.fermentrack.freq);
                 $('#bierbotkey').val(config.bierbot.key);
                 $('#bierbotfreq').val(config.bierbot.freq);
+                $.getJSON('/config/mqtt/', function(m) {
+                    $('#mqtthost').val(m.host);
+                    $('#mqttport').val(m.port);
+                    $('#mqttuser').val(m.user);
+                    $('#mqttpass').val(m.pass);
+                    $('#mqtttopic').val(m.topic);
+                    $('#mqttfreq').val(m.freq);
+                    $('#mqtthadiscovery').prop('checked', m.hadiscovery);
+                });
                 loadTemplates(config.ispindhub.screen_template || 'korev');
             } catch {
                 if (!unloadingState) {
@@ -229,6 +238,9 @@ function processPost(obj) {
             break;
         case "#bierbot":
             processBierBotPost(url, obj);
+            break;
+        case "#mqtt":
+            processMqttPost(url, obj);
             break;
         case "#display":
             processTemplatePost(url, obj);
@@ -403,6 +415,21 @@ function processBierBotPost(url, obj) {
     data = {
         bierbotkey: bierbotkey,
         bierbotfreq: bierbotfreq
+    };
+    postData(url, data);
+}
+
+function processMqttPost(url, obj) {
+    // Handle MQTT posts
+    var $form = $(obj);
+    data = {
+        mqtthost: $form.find("input[name='mqtthost']").val(),
+        mqttport: $form.find("input[name='mqttport']").val(),
+        mqttuser: $form.find("input[name='mqttuser']").val(),
+        mqttpass: $form.find("input[name='mqttpass']").val(),
+        mqtttopic: $form.find("input[name='mqtttopic']").val(),
+        mqttfreq: $form.find("input[name='mqttfreq']").val(),
+        mqtthadiscovery: $form.find("input[name='mqtthadiscovery']").is(':checked') ? "true" : "false"
     };
     postData(url, data);
 }

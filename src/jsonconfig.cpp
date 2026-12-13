@@ -340,6 +340,30 @@ void KeyTarget::load(JsonObjectConst obj)
         update = u;
     }
 }
+void MqttConfig::save(JsonObject obj) const
+{
+    obj["host"] = host;
+    obj["port"] = port;
+    obj["user"] = user;
+    obj["pass"] = pass;
+    obj["topic"] = topic;
+    obj["hadiscovery"] = hadiscovery;
+    obj["freq"] = freq;
+    obj["update"] = update;
+}
+
+void MqttConfig::load(JsonObjectConst obj)
+{
+    strlcpy(host, obj["host"] | "", sizeof(host));
+    port = obj["port"] | 1883;
+    strlcpy(user, obj["user"] | "", sizeof(user));
+    strlcpy(pass, obj["pass"] | "", sizeof(pass));
+    strlcpy(topic, obj["topic"] | "ispindhub", sizeof(topic));
+    hadiscovery = obj["hadiscovery"] | true;
+    freq = obj["freq"] | 5;
+    update = obj["update"] | false;
+}
+
 void iSpindHub::save(JsonObject obj) const
 {
     obj["name"] = name;
@@ -407,6 +431,7 @@ void Config::load(JsonObjectConst obj)
     brewersfriend.load(obj["brewersfriend"]);
     brewfather.load(obj["brewfather"]);
     bierbot.load(obj["bierbot"]);
+    mqtt.load(obj["mqtt"]);
 }
 
 void Config::save(JsonObject obj) const
@@ -428,4 +453,6 @@ void Config::save(JsonObject obj) const
     brewfather.save(obj["brewfather"].to<JsonObject>());
     // Add BierBot object
     bierbot.save(obj["bierbot"].to<JsonObject>());
+    // Add MQTT object
+    mqtt.save(obj["mqtt"].to<JsonObject>());
 }

@@ -84,3 +84,15 @@ Easy settings. Enter your BrewFather key, enter the frequency you want the infor
 - Path : /ispindel
 
 Save and you're good to go.
+
+## MQTT / Home Assistant
+
+Settings → Targets → **MQTT**. Set the broker host (empty = disabled), port, optional credentials, a base topic (default `ispindhub`) and a push frequency in minutes.
+
+Each iSpindel is published (retained) as JSON on `<base topic>/<iSpindel name>/state`:
+
+```json
+{"name":"iSpindel032","angle":63.39,"temperature":18.26,"temp_units":"C","battery":4.2,"gravity":1.056,"interval":900,"rssi":-57}
+```
+
+`<base topic>/status` is `online` while the hub is connected (broker sends `offline` if it disappears). With **Home Assistant** enabled, gravity, temperature, angle, battery and signal sensors are created automatically through MQTT discovery. Any other consumer (e.g. a BrewPiLess display) can simply subscribe to the state topic.

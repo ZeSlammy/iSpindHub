@@ -169,6 +169,9 @@
                 <a class="dropdown-item" data-toggle="tab" href="#bierbot"
                   >BierBot</a
                 >
+                <a class="dropdown-item" data-toggle="tab" href="#mqtt"
+                  >MQTT</a
+                >
               </div>
             </li>
             <!-- Targets Nav Item -->
@@ -1084,6 +1087,78 @@
               </div>
             </div>
             <!-- BierBot Settings tab -->
+
+            <!-- MQTT Settings tab -->
+            <div class="tab-pane fade" id="mqtt">
+              <div class="card-header">
+                <h4 class="card-title">MQTT Settings</h4>
+              </div>
+              <div class="card-body">
+                <ul class="list-group list-group-flush">
+                  <li class="list-group-item">
+                    <p class="card-text">
+                      Publish every iSpindel reading to an MQTT broker (Home Assistant, Mosquitto, BrewPiLess display...)
+                      as JSON on <code>&lt;base topic&gt;/&lt;iSpindel name&gt;/state</code>. To disable MQTT, clear the broker host.
+                    </p>
+                    <form class="form-group" id="mqtt" action="/settings/mqtt/" method="POST" onsubmit="return processPost(this);">
+                      <div class="form-group row">
+                        <label for="mqtthost" class="col-sm-3 col-form-label" data-toggle="tooltip" title="Hostname or IP of the MQTT broker. Empty disables MQTT.">Broker host</label>
+                        <div class="col-sm-9">
+                          <input type="text" class="form-control" id="mqtthost" name="mqtthost" maxlength="63" placeholder="homeassistant.local" />
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label for="mqttport" class="col-sm-3 col-form-label" data-toggle="tooltip" title="Usually 1883">Port</label>
+                        <div class="col-sm-9">
+                          <input type="number" class="form-control" id="mqttport" name="mqttport" min="1" max="65535" placeholder="1883" />
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label for="mqttuser" class="col-sm-3 col-form-label" data-toggle="tooltip" title="Leave empty for anonymous">Username</label>
+                        <div class="col-sm-9">
+                          <input type="text" class="form-control" id="mqttuser" name="mqttuser" maxlength="31" autocomplete="off" />
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label for="mqttpass" class="col-sm-3 col-form-label" data-toggle="tooltip" title="">Password</label>
+                        <div class="col-sm-9">
+                          <input type="password" class="form-control" id="mqttpass" name="mqttpass" maxlength="63" autocomplete="off" />
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label for="mqtttopic" class="col-sm-3 col-form-label" data-toggle="tooltip" title="Messages go to base topic/name/state">Base topic</label>
+                        <div class="col-sm-9">
+                          <input type="text" class="form-control" id="mqtttopic" name="mqtttopic" maxlength="47" placeholder="ispindhub" />
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label for="mqttfreq" class="col-sm-3 col-form-label" data-toggle="tooltip" title="How often (in minutes) to publish">Push Frequency</label>
+                        <div class="col-sm-9">
+                          <input type="number" class="form-control" id="mqttfreq" name="mqttfreq" min="1" max="120" placeholder="5" />
+                        </div>
+                      </div>
+
+                      <div class="form-group row">
+                        <label for="mqtthadiscovery" class="col-sm-3 col-form-label" data-toggle="tooltip" title="Automatically create the sensors in Home Assistant (MQTT discovery)">Home Assistant</label>
+                        <div class="col-sm-9">
+                          <div class="form-check"><input type="checkbox" class="form-check-input" id="mqtthadiscovery" name="mqtthadiscovery" /><label class="form-check-label" for="mqtthadiscovery">Enable MQTT discovery</label></div>
+                        </div>
+                      </div>
+
+                      <div class="row col-sm-12 justify-content-center">
+                        <button class="btn btn-primary" id="submitSettings" onclick="if(!this.form.checkValidity(this)){return (false);}">Update</button>
+                      </div>
+                    </form>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <!-- MQTT Settings tab -->
 
             <!-- Display Settings tab -->
             <div class="tab-pane fade" id="display">

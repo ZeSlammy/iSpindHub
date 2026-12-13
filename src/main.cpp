@@ -26,6 +26,7 @@ String LastSeen;
 TickTwo BFa_timer(pushBrewFather, 900);
 TickTwo FT_timer(pushFermentrack, 900);
 TickTwo BB_timer(pushBierBot, 900);
+TickTwo MQTT_timer(pushMQTT, 900);
 
 void setup()
 {
@@ -122,6 +123,7 @@ void setup()
       BFa_timer.start();
       FT_timer.start();
       BB_timer.start();
+      MQTT_timer.start();
     }
     else
     {
@@ -142,6 +144,7 @@ void loop()
   BFa_timer.update();
   FT_timer.update();
   BB_timer.update();
+  MQTT_timer.update();
   FSInfo fs_info;
   LittleFS.info(fs_info);
   Dir dir = LittleFS.openDir("/data");
@@ -173,6 +176,7 @@ void loop()
       BFa_timer.interval(config.brewfather.freq * 60 * 1000);
       FT_timer.interval(config.fermentrack.freq * 60 * 1000);
       BB_timer.interval(config.bierbot.freq * 60 * 1000);
+      MQTT_timer.interval(config.mqtt.freq * 60 * 1000);
       // free(iSpinData);
       //Serial.println("Avant delay");
       //Serial.println(BFa_timer.elapsed());
