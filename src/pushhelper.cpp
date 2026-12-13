@@ -4,7 +4,7 @@ IPAddress resolveHost(const char *hostname)
 {
     Log.verbose(F("Host lookup: %s." CR), hostname);
     IPAddress returnIP = INADDR_NONE;
-    if (WiFi.hostByName(hostname, returnIP, 10000) == 0)
+    if (hostByNameTimeout(hostname, returnIP, 10000) == 0)
     {
         Log.error(F("Host lookup error." CR));
         returnIP = INADDR_NONE;

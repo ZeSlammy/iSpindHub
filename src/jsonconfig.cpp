@@ -1,3 +1,4 @@
+#include "compat.h"
 #include "jsonconfig.h"
 const char *filename = "/config.json";
 Config config;
@@ -409,7 +410,7 @@ void iSpindHub::load(JsonObjectConst obj)
 
     if (obj["screen_template"].isNull())
     {
-        strlcpy(screen_template, "korev", sizeof(screen_template));
+        strlcpy(screen_template, DEFAULT_TEMPLATE, sizeof(screen_template));
     }
     else
     {

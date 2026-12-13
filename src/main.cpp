@@ -32,6 +32,9 @@ void setup()
 {
   // tft.initR(INITR_144GREENTAB); // initialise ST7735S chip, green tab
   tft.init();
+#ifdef ESP32
+  tft.setRotation(1); // landscape
+#endif
   tft.setTextWrap(false); // Allow text to run off right edge
   // tft.setRotation(1);
   //  Display Boot
@@ -39,14 +42,18 @@ void setup()
   tft.fillScreen(TFT_BLACK);
   tft.setCursor(0, 0);
   // tft.drawRect(0,0,128,128,ST7735_WHITE);
-  tft.drawRect(0, 0, TFT_WIDTH, TFT_HEIGHT, TFT_WHITE);
+  tft.drawRect(0, 0, tft.width(), tft.height(), TFT_WHITE);
   tft.setTextColor(ST7735_AQUA);
-  centerString("iSpind Hub " + vers, (TFT_WIDTH / 2), 10);
+  centerString("iSpind Hub " + vers, (tft.width() / 2), 10);
   // tft.setTextColor(ST7735_YELLOW);
   tft.setTextColor(TFT_YELLOW);
-  centerString("by Slammy", (TFT_WIDTH / 2), 25);
+  centerString("by Slammy", (tft.width() / 2), 25);
   // File System
+#ifdef ESP32
+  LittleFS.begin(true);
+#else
   LittleFS.begin();
+#endif
   // LittleFS.format();
   Serial.begin(115200);
   wdt_enable(WDTO_8S);
@@ -146,11 +153,9 @@ void loop()
   BB_timer.update();
   MQTT_timer.update();
   mqttLoop();
-  FSInfo fs_info;
-  LittleFS.info(fs_info);
-  Dir dir = LittleFS.openDir("/data");
+  Dir dir = openDir("/data");
   Serial.println("On a ouvert le Dir");
-  // or Dir dir = LittleFS.openDir("/data");
+  // or Dir dir = openDir("/data");
   // while(true){
   while (dir.next())
   {
@@ -168,7 +173,7 @@ void loop()
       time_t now = time(nullptr);
       String temp = f.readStringUntil('\r');
       int line_len = temp.length() + 1;
-      f.seek(line_len, SeekEnd);
+      seekFromEnd(f, line_len);
       String iSpinData = f.readString();
       // Serial.println(iSpinData);
       delay_loop = handle_spindel_data(iSpinData, delay_loop, now - f.getLastWrite());

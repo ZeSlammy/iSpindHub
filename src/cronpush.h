@@ -3,11 +3,11 @@
 #include <LittleFS.h>
 #include <ArduinoJson.h>
 #include <AsyncJson.h>
-#include <ESP8266HTTPClient.h>
-#include <ESP8266WiFi.h>
+#include "compat.h"
+#include "compat.h"
 #include <WiFiClientSecure.h>
 #include <WiFiUdp.h>
-#include "wifi.h"
+#include "wifimgr.h"
 
 #endif
 void pushBrewFather();

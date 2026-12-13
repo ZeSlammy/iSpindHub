@@ -28,7 +28,7 @@ int handle_spindel_data(String iSpinData,int delay_loop,int last_seen_ms){
     //Serial.println("delay loop en sortant");
     //Serial.println(delay_loop);
     String screen_template = String(config.ispindhub.screen_template);
-    if (screen_template.length() == 0) screen_template = "korev";
+    if (screen_template.length() == 0) screen_template = DEFAULT_TEMPLATE;
     parse_screen_template(screen_template,array_data,last_seen_ms);
     //delay(5000);
     //displaydata(array_data,last_seen_ms);

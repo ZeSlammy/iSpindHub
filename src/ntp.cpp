@@ -135,7 +135,7 @@ void setClock() {
     if (posix)
     {
         // IANA timezone name — use POSIX string for correct automatic DST
-        configTime(posix, "pool.ntp.org", "time.nist.gov");
+        configTzPosix(posix, "pool.ntp.org", "time.nist.gov");
     }
     else
     {
@@ -159,7 +159,7 @@ void setClock() {
 #endif
             Log.verbose(F("Re-requesting time hack."));
             if (posix)
-                configTime(posix, "pool.ntp.org", "time.nist.gov");
+                configTzPosix(posix, "pool.ntp.org", "time.nist.gov");
             else
                 configTime(tzAbbrevToOffsetSeconds(TMZ),
                            (long)config.ispindhub.dst_offset * 3600,

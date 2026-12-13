@@ -24,6 +24,7 @@ SOFTWARE. */
 #define _RESETREASONS_H
 
 #if defined ESP8266
+#define RESET_REASON_COUNT 7
 const char *resetReason[7] = {
     "REASON_DEFAULT_RST",      // = 0, /* normal startup by power on */
     "REASON_WDT_RST",          // = 1, /* hardware watch dog reset */
@@ -44,8 +45,9 @@ const char *resetDescription[7] = {
     "External system reset"};
 
 #elif ESP32
+#define RESET_REASON_COUNT 11
 
-const char *resetReason[10] = {
+const char *resetReason[11] = {
     "ESP_RST_UNKNOWN",    //!< Reset reason can not be determined
     "ESP_RST_POWERON",    //!< Reset due to power-on event
     "ESP_RST_EXT",        //!< Reset by external pin (not applicable for ESP32)
@@ -59,7 +61,7 @@ const char *resetReason[10] = {
     "ESP_RST_SDIO"        //!< Reset over SDIO
 };
 
-const char *resetDescription[10] = {
+const char *resetDescription[11] = {
     "Reset reason can not be determined",
     "Reset due to power-on event",
     "Reset by external pin (not applicable for ESP32)",
@@ -73,19 +75,7 @@ const char *resetDescription[10] = {
     "Reset over SDIO"
 };
 
-typedef enum {
-    ESP_RST_UNKNOWN,    //!< Reset reason can not be determined
-    ESP_RST_POWERON,    //!< Reset due to power-on event
-    ESP_RST_EXT,        //!< Reset by external pin (not applicable for ESP32)
-    ESP_RST_SW,         //!< Software reset via esp_restart
-    ESP_RST_PANIC,      //!< Software reset due to exception/panic
-    ESP_RST_INT_WDT,    //!< Reset (software or hardware) due to interrupt watchdog
-    ESP_RST_TASK_WDT,   //!< Reset due to task watchdog
-    ESP_RST_WDT,        //!< Reset due to other watchdogs
-    ESP_RST_DEEPSLEEP,  //!< Reset after exiting deep sleep mode
-    ESP_RST_BROWNOUT,   //!< Brownout reset (software or hardware)
-    ESP_RST_SDIO,       //!< Reset over SDIO
-} esp_reset_reason_t;
+#include <esp_system.h>
 
 #endif
 

@@ -90,7 +90,7 @@ void setJsonHandlers()
                     iSpindLog.print(",");
                     iSpindLog.print(rssi,1);
                     iSpindLog.print(",");
-                    iSpindLog.write(t_unit);
+                    iSpindLog.print(t_unit);
                     iSpindLog.print(",");
                     iSpindLog.print("\r");
                     iSpindLog.close();
@@ -100,7 +100,7 @@ void setJsonHandlers()
                     iSpindLog.print(",");
                     iSpindLog.print(",");
                     iSpindLog.print(",");
-                    iSpindLog.write(t_unit);
+                    iSpindLog.print(t_unit);
                     iSpindLog.print(",");
                     iSpindLog.print("\r");
                     iSpindLog.close();
@@ -116,15 +116,17 @@ void setJsonHandlers()
         server.on("/iSpindInfo/", HTTP_GET, [](AsyncWebServerRequest *request) {
         Log.verbose(F("Sending /iSpindInfo/." CR));
 
-        FSInfo fs_info;
-        LittleFS.info(fs_info);
-        Dir dir = LittleFS.openDir("/data");
+        Dir dir = openDir("/data");
         String file_info = "{";
         while (dir.next()) {
             String f_name = dir.fileName();
             if(dir.fileSize()) {
                 File file = dir.openFile("r");
+#ifdef ESP32
+                time_t cr = 0; // creation time not available on ESP32 LittleFS
+#else
                 time_t cr = file.getCreationTime();
+#endif
                 time_t lw = file.getLastWrite();
                 //Get Last Readings
                 String temp = file.readStringUntil('\r');
@@ -136,7 +138,7 @@ void setJsonHandlers()
                     continue;
                 }
                 float num_line = file_size / line_len;
-                file.seek(line_len, SeekEnd);
+                seekFromEnd(file, line_len);
                 String lastData  = file.readString();
                 //String lastData = get_last_value(file.readString());
                 //Serial.println(iSpinData);
@@ -202,7 +204,7 @@ void setJsonHandlers()
         // List available screen templates (filenames without .json extension)
         String json = "[";
         bool first = true;
-        Dir dir = LittleFS.openDir("/data/templates");
+        Dir dir = openDir("/data/templates");
         while (dir.next()) {
             String fn = dir.fileName();
             if (fn.endsWith(".json")) {
@@ -218,8 +220,14 @@ void setJsonHandlers()
 
     server.on("/resetreason/", HTTP_GET, [](AsyncWebServerRequest *request) {
         Log.verbose(F("Sending /resetreason/." CR));
+#ifdef ESP32
+        unsigned int reset = (unsigned int)esp_reset_reason();
+#else
         rst_info *_reset = ESP.getResetInfoPtr();
         unsigned int reset = (unsigned int)(*_reset).reason;
+#endif
+        if (reset >= RESET_REASON_COUNT)
+            reset = 0;
         char buf[256];
         snprintf(buf, sizeof(buf),
             "{\"r\":{\"reason\":\"%s\",\"description\":\"%s\"}}",
@@ -232,7 +240,13 @@ void setJsonHandlers()
         uint32_t free;
         uint16_t max;
         uint8_t frag;
+#ifdef ESP32
+        free = ESP.getFreeHeap();
+        max = ESP.getMaxAllocHeap();
+        frag = 100 - (free ? (max * 100 / free) : 0);
+#else
         ESP.getHeapStats(&free, &max, &frag);
+#endif
         char buf[80];
         snprintf(buf, sizeof(buf),
             "{\"h\":{\"free\":%u,\"max\":%u,\"frag\":%u}}", free, max, frag);

@@ -4,7 +4,7 @@
 #include <Wire.h>
 #include <SPI.h>
 #include "tools.h"
-#include <ESP8266WiFi.h>
+#include "compat.h"
 #define ST7735_GRAY    0x8410
 #define ST7735_LIME    0x07FF
 #define ST7735_AQUA    0x04FF

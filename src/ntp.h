@@ -1,11 +1,7 @@
 #ifndef _NTP_H
 #define _NTP_H
 
-#ifdef ESP8266
-#include <ESP8266WiFi.h>
-#elif defined ESP32
-#include <WiFi.h>
-#endif
+#include "compat.h"
 
 #include <ArduinoLog.h>
 #include "jsonconfig.h"

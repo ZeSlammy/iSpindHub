@@ -1,4 +1,4 @@
-#include "wifi.h"
+#include "wifimgr.h"
 bool shouldSaveConfig = false;
 volatile bool wifiLost = false;
 const byte DNS_PORT = 53;
@@ -71,6 +71,7 @@ void doWiFi(bool dontUseStoredCreds)
         // WiFi password is shorter than WPA minimum (8 chars) instead of
         // falling back to the config portal.  Pre-check here and erase bad
         // credentials so autoConnect opens a fresh portal instead of crashing.
+#ifdef ESP8266
         if (!WiFi.SSID().isEmpty() && WiFi.psk().length() > 0 && WiFi.psk().length() < 8) {
             Log.warning(F("Stored WiFi password too short (%d chars) — clearing to prevent WiFiManager crash." CR),
                         (int)WiFi.psk().length());
@@ -86,6 +87,7 @@ void doWiFi(bool dontUseStoredCreds)
         // untouched.  We restore persistent=true explicitly when we need to
         // write (new portal credentials, or the short-password erase above).
         WiFi.persistent(false);
+#endif // ESP8266: credentials stay persistent on ESP32 (NVS)
         if (!wm.autoConnect(APNAME, APPWD))
         {
             Log.warning(F("Failed to connect and/or hit timeout." CR));
@@ -94,6 +96,7 @@ void doWiFi(bool dontUseStoredCreds)
         }
         else
         {
+#ifdef ESP8266
             if (shouldSaveConfig)
             {
                 // New credentials were entered in the config portal.
@@ -103,6 +106,7 @@ void doWiFi(bool dontUseStoredCreds)
                 WiFi.persistent(false);
                 Log.notice(F("New WiFi credentials saved to flash." CR));
             }
+#endif
 
             Log.notice(F("Get In Set HostName" CR));
             if (strlen(config.ispindhub.name) == 0)

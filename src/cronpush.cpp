@@ -7,9 +7,7 @@ void pushBrewFather()
 
         // create payload
         JsonDocument payload;
-        FSInfo fs_info;
-        LittleFS.info(fs_info);
-        Dir dir = LittleFS.openDir("/data");
+        Dir dir = openDir("/data");
         //const char *bf_id = "SYuAmrrHxyGMsx";
         String bf_id = config.brewfather.key;
         String bf_server = "http://log.brewfather.net/ispindel?id=";
@@ -36,7 +34,7 @@ void pushBrewFather()
                 int line_len = temp.length() + 1;
                 //int file_size = file.size();
                 //float num_line = file_size / line_len;
-                file.seek(line_len, SeekEnd);
+                seekFromEnd(file, line_len);
                 String lastData = file.readString();
                 file.close();
                 // Store Last Readings
@@ -110,9 +108,7 @@ void pushFermentrack()
     }
 
     JsonDocument payload;
-    FSInfo fs_info;
-    LittleFS.info(fs_info);
-    Dir dir = LittleFS.openDir("/data");
+    Dir dir = openDir("/data");
     String ft_url = String(config.fermentrack.url) + "/api/gravity/";
     Serial.println(ft_url);
     WiFiClient client;
@@ -131,7 +127,7 @@ void pushFermentrack()
             File file = dir.openFile("r");
             String temp = file.readStringUntil('\r');
             int line_len = temp.length() + 1;
-            file.seek(line_len, SeekEnd);
+            seekFromEnd(file, line_len);
             String lastData = file.readString();
             file.close();
             int str_len = lastData.length() + 1;
@@ -173,9 +169,7 @@ void pushBierBot()
     }
 
     JsonDocument payload;
-    FSInfo fs_info;
-    LittleFS.info(fs_info);
-    Dir dir = LittleFS.openDir("/data");
+    Dir dir = openDir("/data");
     String bb_key = config.bierbot.key;
     String bb_url = String("https://app.bierbot.com/api/anubis/v1/telemetry?apikey=") + bb_key;
     Serial.println(bb_url);
@@ -190,7 +184,7 @@ void pushBierBot()
             File file = dir.openFile("r");
             String temp = file.readStringUntil('\r');
             int line_len = temp.length() + 1;
-            file.seek(line_len, SeekEnd);
+            seekFromEnd(file, line_len);
             String lastData = file.readString();
             file.close();
             int str_len = lastData.length() + 1;

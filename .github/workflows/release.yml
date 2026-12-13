@@ -26,7 +26,7 @@ jobs:
             .pio/libdeps
           key: pio-${{ hashFiles('platformio.ini') }}
 
-      - run: pip install platformio
+      - run: pip install platformio esptool
 
       - name: Set version
         run: |
@@ -41,17 +41,28 @@ jobs:
       - name: Build firmware for every environment
         run: pio run
 
-      - name: Build filesystem image (shared by all screens)
-        run: pio run -t buildfs -e 1_4_inches_red
+      - name: Build filesystem images
+        run: |
+          pio run -t buildfs -e 1_4_inches_red   # ESP8266, shared by all D1 Mini screens
+          pio run -t buildfs -e cyd              # ESP32 (Cheap Yellow Display)
 
       - name: Collect artifacts
         run: |
           mkdir out
           for d in .pio/build/*/; do
             e=$(basename "$d")
+            [[ "$e" == "cyd" ]] && continue
             [[ -f "$d/firmware.bin" ]] && cp "$d/firmware.bin" "out/${e}_fw.bin"
           done
           cp .pio/build/1_4_inches_red/littlefs.bin out/littlefs.bin
+          # ESP32 CYD: one merged image (bootloader + partitions + app), flash at 0x0
+          B=.pio/build/cyd
+          python -m esptool --chip esp32 merge_bin -o out/cyd_fw.bin \
+            --flash_mode dio --flash_freq 40m --flash_size 4MB \
+            0x1000 $B/bootloader.bin 0x8000 $B/partitions.bin \
+            0xe000 ~/.platformio/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin \
+            0x10000 $B/firmware.bin
+          cp $B/littlefs.bin out/cyd_littlefs.bin
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -l out
 
@@ -67,14 +78,17 @@ jobs:
           {
             echo "## BrewFlasher entries (version ${GITHUB_REF_NAME})"
             echo
-            echo "Filesystem (\`Download url spiffs\`, address \`0x100000\`, same for all): \`${base}/littlefs.bin\`"
+            echo "ESP8266 (D1 Mini): filesystem (\`Download url spiffs\`, address \`0x100000\`, same for all): \`${base}/littlefs.bin\`"
             echo
             echo "| Screen | Download url |"
             echo "|---|---|"
             for f in out/*_fw.bin; do
               n=$(basename "$f")
+              [[ "$n" == "cyd_fw.bin" ]] && continue
               echo "| \`${n%_fw.bin}\` | \`${base}/${n}\` |"
             done
+            echo
+            echo "ESP32 CYD: firmware \`${base}/cyd_fw.bin\` (merged image, flash at \`0x0\`), filesystem \`${base}/cyd_littlefs.bin\` (address \`0x1F0000\`)."
             echo
           } > release-notes.md
 

@@ -4,7 +4,7 @@
 #include "pushtarget.h"
 #include "target.h"
 #include "brewfather.h"
-#include <ESP8266WiFi.h>
+#include "compat.h"
 
 IPAddress resolveHost(const char hostname[129]);
 bool pushToTarget(PushTarget *, IPAddress, int);

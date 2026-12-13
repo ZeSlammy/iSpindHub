@@ -23,7 +23,7 @@ SOFTWARE. */
 #ifndef _PUSHTARGET_H
 #define _PUSHTARGET_H
 
-#include <ESP8266WiFi.h>
+#include "compat.h"
 
 struct pushPoint
 {

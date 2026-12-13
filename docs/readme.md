@@ -96,3 +96,20 @@ Each iSpindel is published (retained) as JSON on `<base topic>/<iSpindel name>/s
 ```
 
 `<base topic>/status` is `online` while the hub is connected (broker sends `offline` if it disappears). With **Home Assistant** enabled, gravity, temperature, angle, battery and signal sensors are created automatically through MQTT discovery. Any other consumer (e.g. a BrewPiLess display) can simply subscribe to the state topic.
+
+## ESP32 — Cheap Yellow Display (CYD)
+
+`cyd` targets the ESP32-2432S028 board with the **2-USB (ST7789)** display, landscape 320x240, with the `cyd` screen template selected by default. Touch is not used yet. Everything else (settings page, push targets, MQTT) is the same as on the D1 Mini versions.
+
+Flash both files with esptool (or BrewFlasher):
+
+| File | Address |
+|---|---|
+| `cyd_fw.bin` (merged bootloader + partitions + firmware) | `0x0` |
+| `cyd_littlefs.bin` (web UI, fonts, templates) | `0x1F0000` |
+
+```
+esptool.py --chip esp32 --port COMx write_flash 0x0 cyd_fw.bin 0x1F0000 cyd_littlefs.bin
+```
+
+From source: `pio run -e cyd -t upload` and `pio run -e cyd -t uploadfs`. If colours look wrong or inverted, adjust `TFT_RGB_ORDER` / `TFT_INVERSION_OFF` in the `[env:cyd]` section of `platformio.ini`.

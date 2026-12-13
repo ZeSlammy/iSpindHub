@@ -5,7 +5,7 @@
 #include <ArduinoLog.h>
 // #include <ArduinoJson.h>
 #include "tools.h"
-#include <ESP8266WiFi.h>
+#include "compat.h"
 #include "config.h"
 #include "jsonconfig.h"
 #include <ESPAsync_WiFiManager.hpp>

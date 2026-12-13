@@ -42,7 +42,7 @@ static bool mqttConnect()
     mqttClient.setBufferSize(768);
     // Stay connected between pushes; the broker publishes the LWT ('offline') only if we vanish
     mqttClient.setKeepAlive(90); // pinged from mqttLoop() in the main loop
-    String clientId = String("ispindhub-") + String(ESP.getChipId(), HEX);
+    String clientId = String("ispindhub-") + String(chipId(), HEX);
     String status = String(config.mqtt.topic) + "/status";
     bool ok;
     if (strlen(config.mqtt.user) > 0)
@@ -119,7 +119,7 @@ void pushMQTT()
         return;
 
     Log.notice(F("MQTT: connected, publishing readings." CR));
-    Dir dir = LittleFS.openDir("/data");
+    Dir dir = openDir("/data");
     while (dir.next())
     {
         String fname = dir.fileName();
@@ -131,7 +131,7 @@ void pushMQTT()
         File file = dir.openFile("r");
         // Last complete line: read the tail of the file, drop trailing CR/LF, keep what follows the last CR/LF
         size_t tailLen = file.size() < 256 ? file.size() : 256;
-        file.seek(tailLen, SeekEnd);
+        seekFromEnd(file, tailLen);
         String tail = file.readString();
         file.close();
         tail.trim();
