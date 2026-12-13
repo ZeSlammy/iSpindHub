@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history + tags, needed for the release notes
 
       - uses: actions/setup-python@v7
         with:
@@ -75,7 +77,12 @@ jobs:
         if: github.ref_type == 'tag'
         run: |
           base="https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}"
+          prev=$(git describe --tags --abbrev=0 "${GITHUB_REF_NAME}^" 2>/dev/null || true)
           {
+            echo "## What's changed"
+            echo
+            git log --no-merges --pretty='- %s' ${prev:+$prev..}"${GITHUB_REF_NAME}"
+            echo
             echo "## BrewFlasher entries (version ${GITHUB_REF_NAME})"
             echo
             echo "ESP8266 (D1 Mini): filesystem (\`Download url spiffs\`, address \`0x100000\`, same for all): \`${base}/littlefs.bin\`"
@@ -98,4 +105,5 @@ jobs:
         with:
           files: out/*
           body_path: release-notes.md
+          make_latest: true
           generate_release_notes: true
