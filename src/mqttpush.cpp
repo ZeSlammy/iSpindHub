@@ -111,12 +111,16 @@ void pushMQTT()
     if (!mqttConnect())
         return;
 
+    Log.notice(F("MQTT: connected, publishing readings." CR));
     Dir dir = LittleFS.openDir("/data");
     while (dir.next())
     {
         String fname = dir.fileName();
         if (!fname.endsWith(".csv") || !dir.fileSize())
+        {
+            Log.verbose(F("MQTT: skipping %s (not a non-empty csv)." CR), fname.c_str());
             continue;
+        }
         File file = dir.openFile("r");
         String header = file.readStringUntil('\r');
         file.seek(header.length() + 1, SeekEnd);
@@ -137,7 +141,10 @@ void pushMQTT()
             }
         }
         if (n < 8 || f[1].length() == 0)
+        {
+            Log.warning(F("MQTT: %s unreadable (%d fields): '%s'" CR), fname.c_str(), n, last.c_str());
             continue;
+        }
 
         String name = f[1];
         String id = safeName(name);
