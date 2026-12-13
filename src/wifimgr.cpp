@@ -8,7 +8,16 @@ AsyncDNSServer dnsServer;
 // Use the single AsyncWebServer instance from web.cpp to avoid having two
 // listeners on port 80 (which causes HTTP 500 on all our routes).
 extern AsyncWebServer server;
-ESPAsync_WiFiManager wm(&server, &dnsServer, "iSpindHub");
+// Built on first use: its constructor calls WiFi.mode(), which hangs the ESP32
+// if it runs as a global constructor (before the WiFi stack is initialised).
+static ESPAsync_WiFiManager *_wm = nullptr;
+static ESPAsync_WiFiManager &getWM()
+{
+    if (!_wm)
+        _wm = new ESPAsync_WiFiManager(&server, &dnsServer, "iSpindHub");
+    return *_wm;
+}
+#define wm getWM()
 
 void doWiFi()
 {
