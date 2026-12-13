@@ -13,13 +13,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.platformio
@@ -55,14 +55,33 @@ jobs:
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -l out
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: firmware
           path: out/*
 
+      - name: Write release notes (BrewFlasher URLs)
+        if: github.ref_type == 'tag'
+        run: |
+          base="https://github.com/${{ github.repository }}/releases/download/${GITHUB_REF_NAME}"
+          {
+            echo "## BrewFlasher entries (version ${GITHUB_REF_NAME})"
+            echo
+            echo "Filesystem (\`Download url spiffs\`, address \`0x100000\`, same for all): \`${base}/littlefs.bin\`"
+            echo
+            echo "| Screen | Download url |"
+            echo "|---|---|"
+            for f in out/*_fw.bin; do
+              n=$(basename "$f")
+              echo "| \`${n%_fw.bin}\` | \`${base}/${n}\` |"
+            done
+            echo
+          } > release-notes.md
+
       - name: Publish GitHub release
         if: github.ref_type == 'tag'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: out/*
+          body_path: release-notes.md
           generate_release_notes: true
